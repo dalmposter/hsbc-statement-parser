@@ -19,10 +19,10 @@ module HsbcPdfCreditStatementParser
               nil
             else
               # Matcher for when the first page is also the last page
-              match = page.text.match(/Received\s*By\s*Us\s*Transaction\s*Date\s*Details\s*(.*)\sSummary\s?Of\s?Interest\s?On\s?This\sStatement/im)
+              match = page.text.match(/Received\s*By\s*Us\s*Transaction\s*Date\s*Details\s*(?:Amount\s*)?(.*?)\s*(?:Summary\s?Of\s?Interest\s?On\s?This\sStatement|We\s+now\s+provide\s+more\s+information)/im)
               if match.nil?
                 # Matcher for the first page
-                match = page.text.match(/Received\s*By\s*Us\s*Transaction\s*Date\s*Details\s*(.*)$/im)
+                match = page.text.match(/Received\s*By\s*Us\s*Transaction\s*Date\s*Details\s*(?:Amount\s*)?(.*)$/im)
               end
               if match.nil?
                 # Matcher for last page

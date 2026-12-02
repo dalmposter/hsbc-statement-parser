@@ -51,6 +51,14 @@ module HsbcPdfStatementParser
       # find the columns
       columns = []
       state.gsub(/X+/) { columns << Range.new(*$~.offset(0)) }
+      # If the parsed columns appear to start too far right, the date column is probably empty
+      # (i.e. the first visible column is actually the `type` column). In that case, prepend
+      # a synthetic date column at the expected left position (0..9) so subsequent columns
+      # map to the correct headers.
+      if columns.any? && columns.first.first > 3
+        columns = [0..9] + columns
+      end
+
       columns
     end
 
@@ -58,7 +66,7 @@ module HsbcPdfStatementParser
       # if we have 6 columns, we’re all good…
       return %i{date type details paid_out paid_in balance} if indices.length == 6
 
-      # if we have 4 columns, probably the total balance never got printed and only payments in were made.
+      # if we have 4 columns, probably the total balance never got printed and only payments out were made.
       # TODO: add a more sophisticated check to work out if paid_in or paid_out is the only column present
       return %i{date type details paid_out} if indices.length == 4
 
@@ -80,7 +88,7 @@ module HsbcPdfStatementParser
         paid_out: nil,
         paid_in: nil,
       }
-      map.each { |k, v| row[k] = empty_to_nil(line[v]) }
+      map.each { |k, v| row[k] = empty_to_nil(line[v]) if v.is_a?(Range) }
 
       # further processing
       row[:date] = Date.strptime(row[:date], "%d %b %y") unless row[:date].nil?
